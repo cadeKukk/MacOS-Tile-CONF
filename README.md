@@ -17,6 +17,27 @@ A [yabai](https://github.com/asmvik/yabai) and [skhd](https://github.com/asmvik/
 | [shortcuts.sh](shortcuts.sh) | Prints every binding in the installed `skhdrc`, or the one in this folder if none is installed |
 | [docs/shortcuts.txt](docs/shortcuts.txt) | A short plain-text list of the window shortcuts |
 
+## How it fits together
+
+```mermaid
+flowchart TD
+    subgraph once["Install, once"]
+        files["yabairc and skhdrc<br/>in this repository"] -->|copied to| cfg["~/.config/yabai/yabairc<br/>~/.config/skhd/skhdrc"]
+        start["yabai --start-service<br/>skhd --start-service"] --> agents["launchd agents in<br/>~/Library/LaunchAgents"]
+    end
+    agents -->|start at login| skhd
+    agents -->|start at login| yabai
+    key["A key press,<br/>e.g. ctrl + cmd - d"] --> skhd["skhd<br/>matches it in skhdrc"]
+    skhd -->|"runs the command with $SHELL -c"| client["yabai -m window --focus east"]
+    client -->|"/tmp/yabai_$USER.socket"| yabai["yabai<br/>runs yabairc when it starts"]
+    yabai -->|"focus, move, resize, tile<br/>(Accessibility permission)"| windows["App windows"]
+    yabai -->|"/tmp/yabai-sa_$USER.socket"| sa["Scripting addition<br/>loaded into Dock.app"]
+    sa -->|"create and remove spaces,<br/>send windows to spaces"| spaces["Spaces"]
+    yabai -.->|"yabairc runs sudo yabai --load-sa at start<br/>and again when the Dock restarts"| sa
+```
+
+skhd only listens for keys: each binding in `skhdrc` is a shell command, and most of them are `yabai -m` messages to the running yabai, which does the window work. Window focus, moves, resizes and the layout need only the Accessibility permission. Commands that change spaces go through the scripting addition (see [Spaces and the scripting addition](#spaces-and-the-scripting-addition)).
+
 ## Requirements
 
 - macOS Big Sur (11) or later, which is what the yabai formula asks for
@@ -44,11 +65,10 @@ skhd --start-service
 
 The two formulas don't define a Homebrew service, so yabai and skhd are started with their own `--start-service` option rather than `brew services start`. Each one writes a launchd agent to `~/Library/LaunchAgents` and starts at login.
 
-After editing either file, reload it:
+skhd reloads `skhdrc` on its own when the file changes. After editing `yabairc`, restart yabai:
 
 ```bash
 yabai --restart-service
-skhd --restart-service
 ```
 
 ## Try it
@@ -126,7 +146,7 @@ To print the bindings from the terminal:
 1. System Integrity Protection partially disabled. Follow yabai's guide: [Disabling System Integrity Protection](https://github.com/asmvik/yabai/wiki/Disabling-System-Integrity-Protection).
 2. A sudoers entry so `sudo yabai --load-sa` can run without a password: [Configure scripting addition](https://github.com/asmvik/yabai/wiki/Installing-yabai-(latest-release)#configure-scripting-addition).
 
-Without them yabai still tiles, focuses, moves and resizes windows, and its error log shows a sudo password error from that line each time `yabairc` loads.
+Without them yabai still tiles, focuses, moves and resizes windows, and its error log shows a sudo password error from that line each time `yabairc` loads. The `window_shadow float` setting in `yabairc` also needs the scripting addition, so without it tiled windows keep their shadows too.
 
 ## Troubleshooting
 
@@ -144,7 +164,7 @@ cat /tmp/yabai_$USER.err.log
 cat /tmp/skhd_$USER.err.log
 ```
 
-If a shortcut does nothing, check that yabai and skhd are both listed under Accessibility in System Settings, then restart them with the commands under [Install](#install).
+If a shortcut does nothing, check that yabai and skhd are both listed under Accessibility in System Settings, then restart them with `yabai --restart-service` and `skhd --restart-service`.
 
 `cannot locate a bsp node fence` in skhd's log after a resize is expected: each resize binding tries two edges of the window, and one of them has no neighbour.
 
