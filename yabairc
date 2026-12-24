@@ -82,7 +82,7 @@ yabai -m rule --add app="^Path Finder$" manage=off
 yabai -m rule --add app="^AppCleaner$" manage=off
 yabai -m rule --add app="^Time Out$" manage=off
 yabai -m rule --add app="^perl_client_app$" manage=off
-yabai -m rule --add app="^console$" manage=off
+yabai -m rule --add app="^Console$" manage=off
 yabai -m rule --add app="^Finder$" manage=off
 
 # ===== Status Bar ============================

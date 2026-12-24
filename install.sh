@@ -24,6 +24,26 @@ print_error() {
     echo -e "${RED}[ERROR]${NC} $1"
 }
 
+# Folder this script is in, so it can be run from anywhere
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# Copy a config file into place, keeping a dated copy of a different existing one
+install_config() {
+    local source="$1" target="$2" backup
+    if [[ -e "$target" ]] && ! cmp -s "$source" "$target"; then
+        backup="$target.backup-$(date +%Y%m%d-%H%M%S)"
+        if ! cp -p "$target" "$backup"; then
+            print_error "Could not back up $target, so it was not replaced."
+            exit 1
+        fi
+        print_message "Kept your existing file as $backup"
+    fi
+    if ! cp "$source" "$target"; then
+        print_error "Could not copy $source to $target."
+        exit 1
+    fi
+}
+
 # Print welcome message
 clear
 echo -e "${BLUE}"
@@ -83,9 +103,9 @@ print_success "Configuration directories created."
 
 # Copy configuration files
 print_message "Copying configuration files..."
-cp ./yabairc ~/.config/yabai/yabairc
+install_config "$SCRIPT_DIR/yabairc" ~/.config/yabai/yabairc
 chmod +x ~/.config/yabai/yabairc
-cp ./skhdrc ~/.config/skhd/skhdrc
+install_config "$SCRIPT_DIR/skhdrc" ~/.config/skhd/skhdrc
 print_success "Configuration files copied."
 
 # Start services
@@ -97,18 +117,10 @@ print_success "Services started."
 # Information about SIP
 echo 
 print_warning "IMPORTANT NOTE ABOUT SYSTEM INTEGRITY PROTECTION (SIP)"
-echo "To enable advanced Yabai features like window borders and shadows,"
-echo "you need to partially disable SIP. This requires rebooting into Recovery Mode."
-echo
-echo "Instructions:"
-echo "1. Restart your Mac and hold Command (⌘) + R during startup to enter Recovery Mode"
-echo "2. Open Terminal from the Utilities menu"
-echo "3. Run: csrutil enable --without debug --without fs"
-echo "4. Restart your Mac"
-echo "5. Open Terminal and run: sudo nvram boot-args=-arm64e_preview_abi"
-echo "6. Restart your Mac again"
-echo
-echo "For more information, visit: https://github.com/koekeishiya/yabai/wiki/Disabling-System-Integrity-Protection"
+echo "Creating and removing spaces, sending windows to spaces and removing window"
+echo "shadows need SIP to be partially disabled. The steps depend on your Mac and"
+echo "its macOS version, so follow yabai's own guide:"
+echo "https://github.com/asmvik/yabai/wiki/Disabling-System-Integrity-Protection"
 echo
 
 print_success "Yabai and SKHD installation completed!"
