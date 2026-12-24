@@ -71,6 +71,34 @@ skhd reloads `skhdrc` on its own when the file changes. After editing `yabairc`,
 yabai --restart-service
 ```
 
+### Before you run install.sh
+
+- Run it from inside the cloned folder with `bash install.sh`. It copies `./yabairc` and `./skhdrc`, so from any other folder the copy fails, and it still prints "Configuration files copied."
+- It replaces `~/.config/yabai/yabairc` and `~/.config/skhd/skhdrc` without keeping a copy. If you already have either file, back it up first. The `cp` commands above do the same.
+- Skip the System Integrity Protection steps it prints at the end. They are out of date for Apple Silicon Macs, which start Recovery with the power button and need a different `csrutil` command. Use [yabai's guide](https://github.com/asmvik/yabai/wiki/Disabling-System-Integrity-Protection) instead.
+
+## Make it yours
+
+yabai and skhd read the copies in `~/.config`, not the files in this folder, so edit those, or copy the files again after changing them here.
+
+**Leave another app untiled.** List the names of the apps that have windows open:
+
+```bash
+yabai -m query --windows | jq -r '.[].app' | sort -u
+```
+
+Then add a line next to the other rules in `~/.config/yabai/yabairc` and restart yabai:
+
+```bash
+yabai -m rule --add app="^App Name$" manage=off
+```
+
+The name is a case-sensitive regular expression. The `^console$` rule in `yabairc` shows why that matters: the macOS app is called Console, so the rule never matches it and Console is tiled.
+
+**Change the spacing.** The four `_padding` lines and `window_gap` in `yabairc` are in pixels. `ctrl - u` in `skhdrc` sets the gap to 12, so change that number too.
+
+**Change a shortcut.** Each line in `skhdrc` is `modifiers - key : command`. To see what skhd calls a key, run `skhd -o`, press the key, and stop it with `ctrl + c`.
+
 ## Try it
 
 With three ordinary app windows open:
