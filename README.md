@@ -71,11 +71,9 @@ skhd reloads `skhdrc` on its own when the file changes. After editing `yabairc`,
 yabai --restart-service
 ```
 
-### Before you run install.sh
+### Using install.sh
 
-- Run it from inside the cloned folder with `bash install.sh`. It copies `./yabairc` and `./skhdrc`, so from any other folder the copy fails, and it still prints "Configuration files copied."
-- It replaces `~/.config/yabai/yabairc` and `~/.config/skhd/skhdrc` without keeping a copy. If you already have either file, back it up first. The `cp` commands above do the same.
-- Skip the System Integrity Protection steps it prints at the end. They are out of date for Apple Silicon Macs, which start Recovery with the power button and need a different `csrutil` command. Use [yabai's guide](https://github.com/asmvik/yabai/wiki/Disabling-System-Integrity-Protection) instead.
+`install.sh` can be run from any folder. If `~/.config/yabai/yabairc` or `~/.config/skhd/skhdrc` already exists and is different, it keeps the old file beside the new one as `yabairc.backup-<date>-<time>` or `skhdrc.backup-<date>-<time>`. The `cp` commands above don't, so back up your own files first if you use those.
 
 ## Make it yours
 
@@ -93,7 +91,7 @@ Then add a line next to the other rules in `~/.config/yabai/yabairc` and restart
 yabai -m rule --add app="^App Name$" manage=off
 ```
 
-The name is a case-sensitive regular expression. The `^console$` rule in `yabairc` shows why that matters: the macOS app is called Console, so the rule never matches it and Console is tiled.
+The name is a case-sensitive regular expression, so `^console$` would not match Console.
 
 **Change the spacing.** The four `_padding` lines and `window_gap` in `yabairc` are in pixels. `ctrl - u` in `skhdrc` sets the gap to 12, so change that number too.
 
